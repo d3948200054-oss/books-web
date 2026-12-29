@@ -501,7 +501,7 @@ function renderBag() {
   }
 
   bagCountEl.textContent = String(totalQty)
-  bagSubtotalEl.textContent = `$${totalPrice.toFixed(2)}`
+  bagSubtotalEl.textContent = `₹${totalPrice}`
 }
 renderBag()
 
