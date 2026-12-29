@@ -1,35 +1,485 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Portal Pages: sci-fi and adventure graphic novels.">
-  <title>Portal Pages | Graphic Novels</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Pages | Original Sci-Fi &amp; Adventure Graphic Novels</title>
+  <meta
+    name="description"
+    content="Explore six original sci-fi and adventure graphic novels for readers 16+. Scroll through animated chapter previews, 8-panel comic openings, and collectible die-cut stickers."
+  >
+  <meta name="theme-color" content="#0a0c16">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="canonical" href="https://portal-pages.vercel.app/">
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Portal Pages">
+  <meta property="og:title" content="Portal Pages | Every Page Opens a Portal">
+  <meta
+    property="og:description"
+    content="Three sci-fi and three adventure graphic novels with scrolling 3D book previews, 8-panel chapter openings, and collectible stickers."
+  >
+  <meta property="og:url" content="https://portal-pages.vercel.app/">
+  <meta property="og:image" content="https://portal-pages.vercel.app/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Six original Portal Pages graphic novel covers displayed against a midnight cosmic backdrop">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Portal Pages | Sci-Fi &amp; Adventure Graphic Novels">
+  <meta
+    name="twitter:description"
+    content="Discover six original graphic novels with interactive chapter previews and collectible stickers."
+  >
+  <meta name="twitter:image" content="https://portal-pages.vercel.app/og-image.jpg">
+
+  <!-- Preload LCP hero artwork -->
+  <link
+    rel="preload"
+    as="image"
+    href="/images/covers/mars-library-sm.webp"
+    imagesrcset="/images/covers/mars-library-sm.webp 400w, /images/covers/mars-library.webp 640w"
+    imagesizes="(max-width: 640px) 185px, (max-width: 1024px) 235px, 265px"
+    fetchpriority="high"
+  >
+
+  <!-- Optimized editorial fonts (Cinzel display + Inter body, non-blocking) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    rel="preload"
+    as="style"
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Inter:wght@400;500;600&display=swap"
+  >
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Inter:wght@400;500;600&display=swap"
+    media="print"
+    onload="this.media='all'"
+  >
+  <noscript>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Inter:wght@400;500;600&display=swap"
+    >
+  </noscript>
+
+  <!-- Structured Data (SEO) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": "Portal Pages",
+      "description": "Original science-fiction and adventure graphic novel shop featuring six books, 8-panel previews, and collectible die-cut stickers.",
+      "url": "https://portal-pages.vercel.app/",
+      "mainEntity": {
+        "@type": "ItemList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "item": { "@type": "Book", "name": "The Last Signal", "genre": "Science Fiction", "offers": { "@type": "Offer", "price": "12.99", "priceCurrency": "USD" } } },
+          { "@type": "ListItem", "position": 2, "item": { "@type": "Book", "name": "Orbit Zero", "genre": "Science Fiction", "offers": { "@type": "Offer", "price": "14.99", "priceCurrency": "USD" } } },
+          { "@type": "ListItem", "position": 3, "item": { "@type": "Book", "name": "Mars Has a Library", "genre": "Science Fiction", "offers": { "@type": "Offer", "price": "11.99", "priceCurrency": "USD" } } },
+          { "@type": "ListItem", "position": 4, "item": { "@type": "Book", "name": "The Map That Moved", "genre": "Adventure", "offers": { "@type": "Offer", "price": "10.99", "priceCurrency": "USD" } } },
+          { "@type": "ListItem", "position": 5, "item": { "@type": "Book", "name": "River of Lanterns", "genre": "Adventure", "offers": { "@type": "Offer", "price": "12.49", "priceCurrency": "USD" } } },
+          { "@type": "ListItem", "position": 6, "item": { "@type": "Book", "name": "The Canyon of Lost Kings", "genre": "Adventure", "offers": { "@type": "Offer", "price": "13.99", "priceCurrency": "USD" } } }
+        ]
+      }
+    }
+  </script>
 </head>
-<body class="bg-slate-950 text-slate-100">
-  <header class="sticky top-0 z-10 bg-slate-950/90">
-    <nav class="mx-auto flex max-w-5xl justify-between p-4" aria-label="Main">
-      <a href="#" class="font-bold">Portal Pages</a>
-      <a href="#books" class="underline">Books</a>
-    </nav>
-  </header>
-  <main>
-    <section class="mx-auto grid max-w-5xl place-items-center gap-10 px-4 py-16 md:grid-cols-2">
-      <div>
-        <h1 class="text-4xl font-bold md:text-6xl">Every Page Opens a Portal.</h1>
-        <p class="mt-4 text-slate-300">Graphic novels of distant worlds and lost places.</p>
-        <a href="#books" class="mt-6 inline-block rounded-full bg-amber-300 px-6 py-3 font-semibold text-slate-950">Shop books</a>
+<body class="bg-[#0a0c16] text-[#f4f1ea] antialiased">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Subtle reading progress hairline (transform: scaleX only) -->
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+
+  <!-- 01. NAVBAR -->
+  <header class="site-header" id="site-header">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-10" aria-label="Main navigation">
+      <a href="#top" class="brand-link" aria-label="Portal Pages home">
+        <span id="nav-logo" class="text-[#dfc893]"></span>
+        <span class="font-display text-sm sm:text-base tracking-[0.22em] text-[#f4f1ea]">PORTAL PAGES</span>
+      </a>
+
+      <!-- Desktop Links -->
+      <div class="hidden md:flex items-center gap-7 text-xs uppercase tracking-[0.18em] text-[#c8cad8]">
+        <a href="#books" class="nav-link">Books</a>
+        <a href="#chapters" class="nav-link">Chapters</a>
+        <a href="#stickers" class="nav-link">Stickers</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#faq" class="nav-link">FAQ</a>
+        <a href="#contact" class="nav-link">Contact</a>
       </div>
-      <div class="book" tabindex="0">
-        <img src="/images/covers/orbit-of-glass.webp" alt="Orbit of Glass cover" width="400" height="600">
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button
+          type="button"
+          id="open-bag-btn"
+          class="bag-trigger"
+          aria-label="Open shopping bag"
+          aria-haspopup="dialog"
+          aria-controls="bag-drawer"
+        >
+          <span id="bag-icon"></span>
+          <span class="hidden sm:inline text-xs uppercase tracking-[0.14em]">Bag</span>
+          <span id="bag-count" class="bag-badge" aria-live="polite">0</span>
+        </button>
+
+        <button
+          type="button"
+          id="mobile-menu-btn"
+          class="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border border-[#dfc893]/25 text-[#f4f1ea] hover:border-[#dfc893]/60 focus-visible:outline-2 focus-visible:outline-[#dfc893]"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+        >
+          <span id="mobile-menu-icon"></span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Navigation Panel -->
+    <div id="mobile-menu" class="mobile-menu md:hidden" hidden>
+      <div class="flex flex-col px-6 py-6 gap-2 text-sm uppercase tracking-[0.18em]">
+        <a href="#books" class="mobile-nav-link">Books</a>
+        <a href="#chapters" class="mobile-nav-link">Chapters</a>
+        <a href="#stickers" class="mobile-nav-link">Stickers</a>
+        <a href="#about" class="mobile-nav-link">About</a>
+        <a href="#faq" class="mobile-nav-link">FAQ</a>
+        <a href="#contact" class="mobile-nav-link">Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- 02. HERO SECTION (Explora editorial composition) -->
+    <section id="top" class="hero-section" aria-labelledby="hero-title">
+      <div class="hero-atmosphere" aria-hidden="true"></div>
+
+      <div class="mx-auto max-w-7xl px-4 pt-12 pb-16 sm:px-6 md:pt-20 md:pb-24 lg:px-10 relative z-10">
+        <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+          <!-- Left Editorial Column -->
+          <div class="lg:col-span-6 text-center lg:text-left">
+            <p class="eyebrow inline-flex items-center gap-2 justify-center lg:justify-start">
+              <span class="hero-star" id="hero-star-1"></span>
+              <span>GRAPHIC NOVEL HOUSE · READERS 16+</span>
+            </p>
+
+            <h1 id="hero-title" class="hero-headline mt-5">
+              Every Page Opens a Portal.
+            </h1>
+
+            <p class="mt-5 max-w-lg mx-auto lg:mx-0 text-base sm:text-lg leading-relaxed text-[#c6c9d8]">
+              Six original illustrated stories—three sci-fi mysteries beyond the stars and three adventures through forgotten lands. Scroll down to watch each chapter unfold with living atmosphere, opening covers, and collectible stickers.
+            </p>
+
+            <div class="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-6">
+              <!-- Signature Explora circular hairline arrow CTA -->
+              <a href="#chapters" class="circle-cta" aria-label="Begin scrolling through the six story chapters">
+                <span class="circle-cta-ring" aria-hidden="true"></span>
+                <span class="circle-cta-label">Discover</span>
+                <span class="circle-cta-arrow" id="hero-cta-arrow" aria-hidden="true"></span>
+              </a>
+
+              <a href="#books" class="btn-outline">
+                <span>Browse 6 Books</span>
+              </a>
+            </div>
+
+            <div class="mt-10 flex flex-wrap justify-center lg:justify-start gap-x-8 gap-y-3 text-xs uppercase tracking-[0.16em] text-[#b4b7c7] border-t border-[#dfc893]/15 pt-6 max-w-md mx-auto lg:mx-0">
+              <span><strong class="text-[#dfc893] font-semibold">3</strong> Sci-Fi Worlds</span>
+              <span><strong class="text-[#dfc893] font-semibold">3</strong> Adventure Tales</span>
+              <span><strong class="text-[#dfc893] font-semibold">48</strong> Comic Panels</span>
+            </div>
+          </div>
+
+          <!-- Right Staggered Dual Featured Covers (Explora-inspired) -->
+          <div class="lg:col-span-6 relative">
+            <div class="hero-covers-stage" aria-label="Featured graphic novel covers">
+              <div class="hero-orbit-halo" aria-hidden="true"></div>
+              <span class="hero-sparkle hero-sparkle-a" aria-hidden="true">✦</span>
+              <span class="hero-sparkle hero-sparkle-b" aria-hidden="true">✦</span>
+
+              <!-- Primary LCP cover -->
+              <a href="#chapter-mars-library" class="hero-cover-card hero-cover-primary" aria-label="Jump to Mars Has a Library chapter">
+                <img
+                  src="/images/covers/mars-library.webp"
+                  srcset="/images/covers/mars-library-sm.webp 400w, /images/covers/mars-library.webp 640w"
+                  sizes="(max-width: 640px) 185px, (max-width: 1024px) 235px, 265px"
+                  alt="Mars Has a Library graphic novel cover showing an explorer with a lantern entering a hidden library inside red Martian cliffs"
+                  width="640"
+                  height="1021"
+                  loading="eager"
+                  fetchpriority="high"
+                  decoding="async"
+                />
+                <span class="hero-cover-caption">Sci-Fi · 03</span>
+              </a>
+
+              <!-- Secondary staggered cover -->
+              <a href="#chapter-orbit-of-glass" class="hero-cover-card hero-cover-secondary" aria-label="Jump to Orbit Zero chapter">
+                <img
+                  src="/images/covers/orbit-of-glass.webp"
+                  srcset="/images/covers/orbit-of-glass-sm.webp 400w, /images/covers/orbit-of-glass.webp 640w"
+                  sizes="(max-width: 640px) 155px, (max-width: 1024px) 195px, 220px"
+                  alt="Orbit Zero graphic novel cover depicting an astronaut facing an immense ringed planet beneath a violet nebula"
+                  width="640"
+                  height="1021"
+                  loading="eager"
+                  decoding="async"
+                />
+                <span class="hero-cover-caption">Sci-Fi · 02</span>
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
-    <section id="books" class="mx-auto max-w-5xl px-4 py-16">
-      <h2 class="text-3xl font-bold">Our books</h2>
-      <ul id="book-list" class="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3"></ul>
+
+    <!-- Editorial Intro Band (Who We Are) -->
+    <section class="editorial-intro-band" aria-labelledby="who-title">
+      <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20 lg:px-10">
+        <div class="grid gap-6 md:grid-cols-12 md:items-start">
+          <div class="md:col-span-5">
+            <p class="eyebrow">READ BEYOND REALITY</p>
+            <h2 id="who-title" class="font-display text-2xl sm:text-3xl tracking-[0.14em] text-[#dfc893] mt-2">
+              WHO WE ARE
+            </h2>
+          </div>
+          <div class="md:col-span-7 space-y-4 text-sm sm:text-base leading-relaxed text-[#c6c9d8]">
+            <p>
+              <strong class="text-[#f4f1ea] font-medium">Portal Pages</strong> is an independent graphic novel imprint dedicated to speculative storytelling for readers 16 and up. Our opening catalogue pairs three cerebral science-fiction mysteries with three atmospheric adventure tales—each crafted with an eight-panel Chapter 1 preview and a themed die-cut sticker pack.
+            </p>
+            <p>
+              Instead of flat product thumbnails, scrolling opens every book one by one: radio signals echo from deep space, Martian red dust drifts across forgotten shelves, parchment maps redraw in gold, river lanterns float upstream, and canyon clouds part over lost thrones.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Genre Display Band (Explora editorial typography band) -->
+    <section class="genre-band" aria-label="Featured genres">
+      <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-10 text-center">
+        <p class="genre-display-line">
+          <span>SCIENCE-FICTION</span>
+          <span class="genre-diamond" aria-hidden="true">✦</span>
+          <span>SPACE MYSTERY</span>
+          <span class="genre-diamond" aria-hidden="true">✦</span>
+          <span>ANCIENT WORLDS</span>
+        </p>
+        <p class="genre-display-line mt-2">
+          <span>ADVENTURE</span>
+          <span class="genre-diamond" aria-hidden="true">✦</span>
+          <span>FANTASY MYSTERY</span>
+          <span class="genre-diamond" aria-hidden="true">✦</span>
+          <span>LOST CIVILIZATIONS</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- 03. FEATURED BOOKS GRID -->
+    <section id="books" class="books-section" aria-labelledby="books-heading">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-10">
+        <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between border-b border-[#dfc893]/15 pb-8">
+          <div>
+            <p class="eyebrow">THE COMPLETE CATALOGUE</p>
+            <h2 id="books-heading" class="section-heading mt-2">
+              Six Original Books
+            </h2>
+            <p class="mt-3 max-w-xl text-sm sm:text-base text-[#b4b7c7]">
+              Three sci-fi novels and three adventure novels. Select any cover to jump straight into its animated scrolling chapter preview, or add copies to your bag.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap md:flex-nowrap shrink-0 gap-2" role="tablist" aria-label="Filter books by genre">
+            <button type="button" class="filter-pill is-active" role="tab" aria-selected="true" data-filter="all">
+              All Books <span class="opacity-70">(6)</span>
+            </button>
+            <button type="button" class="filter-pill" role="tab" aria-selected="false" data-filter="sci-fi">
+              Sci-Fi <span class="opacity-70">(3)</span>
+            </button>
+            <button type="button" class="filter-pill" role="tab" aria-selected="false" data-filter="adventure">
+              Adventure <span class="opacity-70">(3)</span>
+            </button>
+          </div>
+        </div>
+
+        <ul id="book-grid" class="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3" aria-label="Book catalogue"></ul>
+      </div>
+    </section>
+
+    <!-- 04. SEQUENTIAL SCROLL STORYTELLING (6 CHAPTERS) -->
+    <section id="chapters" aria-labelledby="chapters-heading" class="chapters-wrapper">
+      <div class="mx-auto max-w-4xl px-4 pt-16 pb-10 sm:px-6 text-center">
+        <p class="eyebrow">SCROLL TO OPEN EVERY BOOK</p>
+        <h2 id="chapters-heading" class="section-heading mt-2">
+          Six Interactive Chapters
+        </h2>
+        <p class="mt-3 text-sm sm:text-base text-[#b4b7c7]">
+          Keep scrolling at your own pace. Each chapter awakens its own atmosphere—signal rings, drifting stars, Martian red dust, golden map routes, river lanterns, and parting canyon clouds—while its 3D cover swings open to reveal all eight story panels and its collectible sticker.
+        </p>
+
+        <nav class="mt-8 flex flex-wrap justify-center gap-2" aria-label="Jump to chapter" id="chapter-quick-nav"></nav>
+      </div>
+
+      <!-- Reusable chapter component output -->
+      <div id="chapters-container"></div>
+    </section>
+
+    <!-- 05. STICKER COLLECTION VAULT -->
+    <section id="stickers" class="stickers-vault-section" aria-labelledby="stickers-heading">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-10">
+        <div class="max-w-2xl">
+          <p class="eyebrow">COLLECTIBLE EDITIONS</p>
+          <h2 id="stickers-heading" class="section-heading mt-2">
+            Six Themed Sticker Collections
+          </h2>
+          <p class="mt-3 text-sm sm:text-base text-[#b4b7c7]">
+            Every book comes with its own die-cut collectible direction—clean silhouettes, crisp white borders, bronze and gold highlights, and zero unrelated branding. Hover or tap any sticker to inspect it up close.
+          </p>
+        </div>
+
+        <ul id="stickers-grid" class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-label="Sticker collections"></ul>
+      </div>
+    </section>
+
+    <!-- 06. WHY PORTAL PAGES -->
+    <section id="about" class="why-section" aria-labelledby="why-heading">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-10">
+        <div class="text-center max-w-2xl mx-auto">
+          <p class="eyebrow">CRAFTED FOR READERS 16+</p>
+          <h2 id="why-heading" class="section-heading mt-2">Why Portal Pages</h2>
+        </div>
+
+        <div id="why-grid" class="mt-12 grid gap-6 md:grid-cols-3"></div>
+      </div>
+    </section>
+
+    <!-- 07. NEWSLETTER + FAQ -->
+    <section id="faq" class="faq-newsletter-section" aria-labelledby="faq-heading">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-10">
+        <div class="grid gap-12 lg:grid-cols-12">
+          <!-- Newsletter -->
+          <div class="lg:col-span-5">
+            <div class="editorial-card p-6 sm:p-8 sticky top-24">
+              <p class="eyebrow">DISPATCHES FROM THE ARCHIVE</p>
+              <h2 class="font-display text-2xl sm:text-3xl tracking-[0.06em] text-[#f4f1ea] mt-2">
+                Join the Reader List
+              </h2>
+              <p class="mt-3 text-sm leading-relaxed text-[#b4b7c7]">
+                Receive alerts when full print editions, new illustrated spreads, and the remaining three stickers in each book collection drop.
+              </p>
+
+              <form id="newsletter-form" class="mt-6 space-y-4" novalidate>
+                <div>
+                  <label for="newsletter-email" class="block text-xs uppercase tracking-[0.16em] text-[#dfc893] mb-2">
+                    Email address
+                  </label>
+                  <input
+                    id="newsletter-email"
+                    name="email"
+                    type="email"
+                    autocomplete="email"
+                    required
+                    placeholder="reader@example.com"
+                    class="w-full rounded-lg border border-[#dfc893]/25 bg-[#090b14] px-4 py-3 text-sm text-[#f4f1ea] placeholder-[#7f859b] focus:border-[#dfc893] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#dfc893]/40"
+                  />
+                </div>
+                <button type="submit" class="btn-primary w-full justify-center">
+                  <span>Subscribe for Updates</span>
+                </button>
+                <p id="newsletter-status" class="text-sm min-h-[1.25rem]" role="status" aria-live="polite"></p>
+              </form>
+            </div>
+          </div>
+
+          <!-- FAQ Accordion -->
+          <div class="lg:col-span-7">
+            <p class="eyebrow">FREQUENTLY ASKED</p>
+            <h2 id="faq-heading" class="section-heading mt-2">Questions &amp; Answers</h2>
+            <div id="faq-list" class="mt-8 divide-y divide-[#dfc893]/15 border-y border-[#dfc893]/15"></div>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
-  <footer class="p-6 text-center text-slate-400">Portal Pages, a student project</footer>
+
+  <!-- 08. FOOTER & OM SHANKAR CONTACT -->
+  <footer id="contact" class="site-footer" aria-labelledby="contact-heading">
+    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-10">
+      <div class="contact-card">
+        <div class="grid gap-8 lg:grid-cols-12 lg:items-center">
+          <div class="lg:col-span-4">
+            <p class="eyebrow">DIRECT INQUIRIES</p>
+            <h2 id="contact-heading" class="font-display text-2xl sm:text-3xl tracking-[0.06em] text-[#f4f1ea] mt-2">
+              For any query, connect with <span class="text-[#dfc893]">Om Shankar</span>
+            </h2>
+            <p class="mt-3 text-sm leading-relaxed text-[#b4b7c7]">
+              Questions about the six books, print editions, sticker packs, or this Portal Pages web project? Reach out on any platform below.
+            </p>
+          </div>
+
+          <div class="lg:col-span-8">
+            <ul id="contact-links" class="grid gap-3 sm:grid-cols-2" aria-label="Om Shankar contact links"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-12 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-t border-[#dfc893]/15 pt-8 text-xs text-[#a5aac0]">
+        <div class="flex items-center gap-3">
+          <span id="footer-logo" class="text-[#dfc893]"></span>
+          <div>
+            <p class="font-display tracking-[0.18em] text-[#f4f1ea]">PORTAL PAGES</p>
+            <p class="mt-0.5">© 2026 Portal Pages · Original Sci-Fi &amp; Adventure Graphic Novels</p>
+          </div>
+        </div>
+
+        <nav class="flex flex-wrap gap-5 uppercase tracking-[0.14em]" aria-label="Footer navigation">
+          <a href="#books" class="hover:text-[#dfc893] transition-colors">Books</a>
+          <a href="#chapters" class="hover:text-[#dfc893] transition-colors">Chapters</a>
+          <a href="#stickers" class="hover:text-[#dfc893] transition-colors">Stickers</a>
+          <a href="#faq" class="hover:text-[#dfc893] transition-colors">FAQ</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Shopping Bag Drawer (native <dialog> for rock-solid keyboard & backdrop a11y) -->
+  <dialog id="bag-drawer" class="bag-drawer" aria-labelledby="bag-title">
+    <div class="flex h-full flex-col">
+      <div class="flex items-center justify-between border-b border-[#dfc893]/15 px-6 py-5">
+        <div>
+          <p class="eyebrow">PORTAL PAGES SHOP</p>
+          <h2 id="bag-title" class="font-display text-xl tracking-[0.08em] text-[#f4f1ea] mt-0.5">Your Reading Bag</h2>
+        </div>
+        <button
+          type="button"
+          id="close-bag-btn"
+          class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#dfc893]/25 text-[#f4f1ea] hover:border-[#dfc893]"
+          aria-label="Close shopping bag"
+        >
+          <span id="close-bag-icon"></span>
+        </button>
+      </div>
+
+      <div id="bag-items" class="flex-1 overflow-y-auto px-6 py-5 space-y-4"></div>
+
+      <div class="border-t border-[#dfc893]/15 px-6 py-5 bg-[#090b14]">
+        <div class="flex items-center justify-between text-sm mb-4">
+          <span class="text-[#b4b7c7] uppercase tracking-[0.14em]">Subtotal</span>
+          <span id="bag-subtotal" class="font-display text-xl text-[#dfc893]">$0.00</span>
+        </div>
+        <button type="button" id="checkout-btn" class="btn-primary w-full justify-center">
+          Request Order Inquiry
+        </button>
+        <p id="checkout-status" class="mt-3 text-xs text-center text-[#b4b7c7] min-h-[1rem]" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </dialog>
+
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
