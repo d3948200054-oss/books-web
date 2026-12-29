@@ -1,15 +1,24 @@
-// Reusable chapter section component — renders all 6 books sequentially
-// Order inside each chapter:
-// 1. Opening weather effect
-// 2. 3D CSS book whose cover swings open as it enters view (+ dynamic floating sticker)
-// 3. Title, tagline, price, story summary, add-to-bag
-// 4. All 8 panels from the PDF as real HTML comic panels (scene + dialogue)
-// 5. Optional comic spread image (only if public/images/comics/NAME.webp exists)
-// 6. The book's collectible sticker + 4-piece collection overview
-// 7. Closing weather effect
+// Reusable chapter section component:
+// 1. Seamless painterly world backdrop (no fake dots, no hard divider lines between books!)
+// 2. Book title, tagline, price, and full story summary
+// 3. Sticky scroll-driven 3D page-turning graphic novel (cover + 4 double-page comic spreads with REAL images!)
+//    Readers can scroll naturally OR click Prev / Next / page dots to flip every leaf.
+// 4. Full dynamic asymmetric 8-panel comic book page spread with tilted narration captions,
+//    authentic speech balloons with tails, transmission boxes, halftone shading, and comic SFX lettering!
+// 5. Collectible die-cut sticker pack for the book.
 
 import { ICONS } from './icons.js'
-import { renderWeather } from './weather.js'
+import { renderBackdrop } from './weather.js'
+
+const SYSTEM_SPEAKERS = new Set([
+  'Computer',
+  'Note',
+  'Map',
+  'Text on Page',
+  'From Inside',
+  'Unknown Voice',
+  'Mission Control',
+])
 
 function escapeHtml(text) {
   return String(text)
@@ -19,112 +28,262 @@ function escapeHtml(text) {
     .replaceAll('"', '&quot;')
 }
 
-function renderDialogueLine(entry) {
-  const isSystem = ['Computer', 'Note', 'Map', 'Text on Page', 'From Inside', 'Unknown Voice', 'Mission Control'].includes(
-    entry.speaker
-  )
+function renderSpeechBubble(entry, compact = false) {
+  const isSignal = SYSTEM_SPEAKERS.has(entry.speaker)
+  const cls = isSignal ? 'bubble bubble-signal' : 'bubble bubble-speech'
   return `
-    <div class="comic-line ${isSystem ? 'comic-line-signal' : 'comic-line-speech'}">
-      <span class="comic-speaker">${escapeHtml(entry.speaker)}</span>
-      <p class="comic-quote">${escapeHtml(entry.line)}</p>
+    <div class="${cls} ${compact ? 'bubble-compact' : ''}">
+      <span class="bubble-speaker">${escapeHtml(entry.speaker)}</span>
+      <p class="bubble-text">${escapeHtml(entry.line)}</p>
     </div>`
 }
 
-function renderComicPanel(panel, index) {
+function renderMiniComicPanel(panel, compact = true) {
   const num = String(panel.num).padStart(2, '0')
   return `
-    <article class="comic-panel reveal-item" style="--stagger:${index}">
-      <div class="comic-panel-top">
-        <span class="comic-panel-num">PANEL ${num}</span>
-        <span class="comic-panel-dot" aria-hidden="true"></span>
+    <div class="book-mini-panel">
+      <div class="book-mini-caption">
+        <span class="book-mini-num">${num} · ${escapeHtml(panel.title)}</span>
+        <p>${escapeHtml(panel.scene)}</p>
       </div>
-      <h4 class="comic-panel-title">${escapeHtml(panel.title)}</h4>
-      <p class="comic-scene">${escapeHtml(panel.scene)}</p>
-      <div class="comic-dialogues">
-        ${panel.dialogue.map(renderDialogueLine).join('')}
+      <div class="book-mini-dialogues">
+        ${panel.dialogue.map((d) => renderSpeechBubble(d, compact)).join('')}
       </div>
-    </article>`
+    </div>`
 }
 
-function renderBookStage(book) {
+// 4 double-page leaves + cover = 5 flip states (0 = closed cover, 4 = ending spread)
+// Leaf i rotates to -180deg when pageStep >= i + 1
+function renderFlipBook(book) {
+  const [p1, p2, p3, p4, p5, p6, p7, p8] = book.panels
+
   return `
-    <div class="chapter-book-stage">
-      <div class="chapter-book-glow" aria-hidden="true"></div>
+    <div class="book-scroll-runway" data-runway="${book.id}">
+      <div class="book-sticky-frame">
+        <div class="book-stage-header">
+          <span class="book-stage-hint hidden md:inline">Scroll down or click pages to flip</span>
+          <span class="book-stage-hint md:hidden">Tap book or Next / Prev to flip</span>
+          <span class="book-page-readout" data-page-readout="${book.id}">Cover · 1 / 5</span>
+        </div>
 
-      <!-- Dynamic floating book sticker peeling in beside the 3D book -->
-      <figure class="chapter-dynamic-sticker" aria-hidden="true">
-        <img
-          src="/images/stickers/sticker-${book.id}.webp"
-          alt=""
-          width="512"
-          height="512"
-          loading="lazy"
-          decoding="async"
-          class="dynamic-sticker-img"
-        />
-      </figure>
-
-      <div class="book-3d-wrap">
-        <div
-          class="book-3d"
-          data-book-stage="${book.id}"
-          role="group"
-          aria-label="${escapeHtml(book.title)} interactive 3D cover preview"
-        >
-          <div class="book-3d-back" aria-hidden="true"></div>
-          <div class="book-3d-pages" aria-hidden="true">
-            <div class="book-inside-sheet">
-              <p class="inside-eyebrow">PORTAL PAGES · ${escapeHtml(book.categoryLabel.toUpperCase())}</p>
-              <p class="inside-chapter">${escapeHtml(book.chapterTitle)}</p>
-              <div class="inside-rule"></div>
-              <p class="inside-opening">
-                “${escapeHtml(book.panels[0].dialogue[0].line.replace(/[“”]/g, ''))}”
-              </p>
-              <p class="inside-meta">8-PANEL OPENING PREVIEW · ${escapeHtml(book.price)}</p>
-            </div>
-          </div>
-          <div class="book-3d-spine" aria-hidden="true">
-            <span>${escapeHtml(book.title)}</span>
-          </div>
-          <div class="book-3d-front">
-            <div class="book-3d-cover-outer">
-              <img
-                src="/images/covers/${book.id}.webp"
-                srcset="/images/covers/${book.id}-sm.webp 400w, /images/covers/${book.id}.webp 640w"
-                sizes="(max-width: 640px) 162px, 228px"
-                alt="${escapeHtml(book.coverAlt)}"
-                width="640"
-                height="1021"
-                loading="lazy"
-                decoding="async"
-              />
-              <div class="book-3d-sheen" aria-hidden="true"></div>
-            </div>
-            <div class="book-3d-cover-inner" aria-hidden="true">
-              <div class="cover-inner-frame">
-                <span class="cover-inner-star">✦</span>
-                <p class="cover-inner-eyebrow">EX LIBRIS</p>
-                <p class="cover-inner-title">${escapeHtml(book.title)}</p>
-                <span class="cover-inner-line"></span>
-                <p class="cover-inner-num">Chapter ${escapeHtml(book.number)}</p>
-                <p class="cover-inner-tag">${escapeHtml(book.subgenre)}</p>
+        <div class="flipbook-perspective">
+          <div class="flipbook" data-flipbook="${book.id}" data-step="0" role="region" aria-label="${escapeHtml(book.title)} page-turning graphic novel preview">
+            <!-- Fixed base back board right page (Spread 4 right: Preview End + Sticker) -->
+            <div class="flipbook-base-right">
+              <div class="fb-page fb-page-cream fb-end-page">
+                <p class="fb-kicker">PREVIEW END</p>
+                <p class="fb-end-quote">
+                  The opening mystery is only the beginning. The full story continues beyond this preview.
+                </p>
+                <div class="fb-end-sticker">
+                  <img
+                    src="/images/stickers/sticker-${book.id}.webp"
+                    alt="${escapeHtml(book.stickerAlt)}"
+                    width="512"
+                    height="512"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <p class="fb-end-title">${escapeHtml(book.title)}</p>
+                <p class="fb-end-price">${escapeHtml(book.price)} · Graphic Novel</p>
+                <span class="fb-page-num">8</span>
               </div>
             </div>
+
+            <!-- Leaf 4 (Front: Right side of Spread 3 = Scene 2 art | Back: Left side of Spread 4 = Panels 07 & 08) -->
+            <div class="flip-leaf leaf-4" data-leaf="4">
+              <div class="leaf-face leaf-front fb-page fb-page-art">
+                <img
+                  src="${book.scenes.s2}"
+                  alt="${escapeHtml(book.scenes.s2Alt)}"
+                  width="880"
+                  height="587"
+                  loading="lazy"
+                  decoding="async"
+                  class="fb-full-art"
+                />
+                <div class="fb-art-caption">
+                  <span>SCENE II</span>
+                  <strong>${escapeHtml(p7.title)}</strong>
+                </div>
+                <span class="fb-page-num fb-page-num-light">6</span>
+              </div>
+              <div class="leaf-face leaf-back fb-page fb-page-cream">
+                <p class="fb-kicker">CLIMAX · CHAPTER ${escapeHtml(book.number)}</p>
+                <div class="fb-panel-stack">
+                  ${renderMiniComicPanel(p7)}
+                  ${renderMiniComicPanel(p8)}
+                </div>
+                <span class="fb-page-num">7</span>
+              </div>
+            </div>
+
+            <!-- Leaf 3 (Front: Right side of Spread 2 = Panels 03 & 04 | Back: Left side of Spread 3 = Panels 05 & 06) -->
+            <div class="flip-leaf leaf-3" data-leaf="3">
+              <div class="leaf-face leaf-front fb-page fb-page-cream">
+                <p class="fb-kicker">PANELS 03 – 04</p>
+                <div class="fb-panel-stack">
+                  ${renderMiniComicPanel(p3)}
+                  ${renderMiniComicPanel(p4)}
+                </div>
+                <span class="fb-page-num">4</span>
+              </div>
+              <div class="leaf-face leaf-back fb-page fb-page-cream">
+                <p class="fb-kicker">PANELS 05 – 06</p>
+                <div class="fb-panel-stack">
+                  ${renderMiniComicPanel(p5)}
+                  ${renderMiniComicPanel(p6)}
+                </div>
+                <span class="fb-page-num">5</span>
+              </div>
+            </div>
+
+            <!-- Leaf 2 (Front: Right side of Spread 1 = Panels 01 & 02 | Back: Left side of Spread 2 = Scene 1 comic art plate + summary pullout) -->
+            <div class="flip-leaf leaf-2" data-leaf="2">
+              <div class="leaf-face leaf-front fb-page fb-page-cream">
+                <p class="fb-kicker">${escapeHtml(book.chapterTitle)}</p>
+                <div class="fb-panel-stack">
+                  ${renderMiniComicPanel(p1)}
+                  ${renderMiniComicPanel(p2)}
+                </div>
+                <span class="fb-page-num">2</span>
+              </div>
+              <div class="leaf-face leaf-back fb-page fb-page-art">
+                <img
+                  src="${book.scenes.s1}"
+                  alt="${escapeHtml(book.scenes.s1Alt)}"
+                  width="880"
+                  height="587"
+                  loading="lazy"
+                  decoding="async"
+                  class="fb-full-art"
+                />
+                <div class="fb-art-caption">
+                  <span>SCENE I</span>
+                  <strong>${escapeHtml(p1.title)}</strong>
+                </div>
+                <span class="fb-page-num fb-page-num-light">3</span>
+              </div>
+            </div>
+
+            <!-- Leaf 1: Hardcover Front (Front: Actual cover art | Back: Full Story Summary + Titleplate) -->
+            <div class="flip-leaf leaf-1" data-leaf="1">
+              <div class="leaf-face leaf-front fb-cover-outer">
+                <img
+                  src="/images/covers/${book.id}.webp"
+                  srcset="/images/covers/${book.id}-sm.webp 400w, /images/covers/${book.id}.webp 640w"
+                  sizes="(max-width: 640px) 168px, 310px"
+                  alt="${escapeHtml(book.coverAlt)}"
+                  width="640"
+                  height="1021"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div class="book-3d-sheen" aria-hidden="true"></div>
+              </div>
+              <div class="leaf-face leaf-back fb-page fb-page-dark">
+                <div class="fb-titleplate">
+                  <span class="fb-plate-star" aria-hidden="true">✦</span>
+                  <p class="fb-plate-kicker">${escapeHtml(book.categoryLabel)} · ${escapeHtml(book.subgenre)}</p>
+                  <h4 class="fb-plate-title">${escapeHtml(book.title)}</h4>
+                  <span class="fb-plate-rule"></span>
+                  <p class="fb-plate-summary">${escapeHtml(book.summary)}</p>
+                  <p class="fb-plate-tagline">“${escapeHtml(book.tagline)}”</p>
+                </div>
+                <span class="fb-page-num fb-page-num-light">1</span>
+              </div>
+            </div>
+
+            <!-- Center book spine crease highlight -->
+            <div class="flipbook-spine-shadow" aria-hidden="true"></div>
           </div>
         </div>
-      </div>
 
-      <button
-        type="button"
-        class="btn-cover-toggle"
-        data-toggle-cover="${book.id}"
-        aria-pressed="true"
-        aria-label="Toggle 3D cover for ${escapeHtml(book.title)}"
-      >
-        <span class="toggle-dot" aria-hidden="true"></span>
-        <span data-toggle-label>Close cover</span>
-      </button>
+        <!-- Tactile manual controls for keyboard / click / reduced-motion readers -->
+        <div class="flipbook-controls">
+          <button type="button" class="flip-btn" data-flip-prev="${book.id}" aria-label="Previous page in ${escapeHtml(book.title)}">
+            ← Prev
+          </button>
+          <div class="flip-dots" role="tablist" aria-label="Pages in ${escapeHtml(book.title)}">
+            ${[0, 1, 2, 3, 4]
+              .map(
+                (i) =>
+                  `<button type="button" class="flip-dot ${i === 0 ? 'is-active' : ''}" data-flip-goto="${book.id}:${i}" role="tab" aria-selected="${i === 0 ? 'true' : 'false'}" aria-label="Show spread ${i + 1} of 5"></button>`
+              )
+              .join('')}
+          </div>
+          <button type="button" class="flip-btn" data-flip-next="${book.id}" aria-label="Next page in ${escapeHtml(book.title)}">
+            Next →
+          </button>
+        </div>
+      </div>
     </div>`
+}
+
+function renderDynamicComicPanel(panel, idx, book) {
+  const num = String(panel.num).padStart(2, '0')
+  const sfx = book.scenes.sfx[idx] || ''
+  const layoutClasses = [
+    'cp-span-7 cp-splash',    // Panel 1: wide cinematic splash with Scene 1 artwork
+    'cp-span-5 cp-tilt-r',    // Panel 2: tall offset dramatic cut with zoomed art crop
+    'cp-span-4 cp-tilt-l',    // Panel 3
+    'cp-span-4 cp-halftone',  // Panel 4
+    'cp-span-4 cp-tilt-r',    // Panel 5
+    'cp-span-5 cp-tilt-l',    // Panel 6: tall dramatic cut with zoomed Scene 2 art crop
+    'cp-span-7 cp-splash',    // Panel 7: wide climax splash with Scene 2 artwork
+    'cp-span-12 cp-finale',   // Panel 8: full-width cliffhanger banner
+  ]
+  const isSplash = idx === 0 || idx === 6
+  const artHtml =
+    idx === 0
+      ? `<div class="cp-art-wrap">
+          <img src="${book.scenes.s1}" alt="${escapeHtml(book.scenes.s1Alt)}" width="880" height="587" loading="lazy" decoding="async" />
+          <div class="cp-art-fade" aria-hidden="true"></div>
+          ${sfx ? `<span class="cp-sfx cp-sfx-on-art" aria-hidden="true">${escapeHtml(sfx)}</span>` : ''}
+        </div>`
+      : idx === 1
+        ? `<div class="cp-art-wrap cp-art-detail">
+            <img src="${book.scenes.s1}" alt="" width="880" height="587" loading="lazy" decoding="async" style="object-position:75% 45%;transform:scale(1.38);" aria-hidden="true" />
+            <div class="cp-art-fade" aria-hidden="true"></div>
+            ${sfx ? `<span class="cp-sfx cp-sfx-on-art" aria-hidden="true">${escapeHtml(sfx)}</span>` : ''}
+          </div>`
+        : idx === 5
+          ? `<div class="cp-art-wrap cp-art-detail">
+              <img src="${book.scenes.s2}" alt="" width="880" height="587" loading="lazy" decoding="async" style="object-position:62% 52%;transform:scale(1.42);" aria-hidden="true" />
+              <div class="cp-art-fade" aria-hidden="true"></div>
+              ${sfx ? `<span class="cp-sfx cp-sfx-on-art" aria-hidden="true">${escapeHtml(sfx)}</span>` : ''}
+            </div>`
+          : idx === 6
+            ? `<div class="cp-art-wrap">
+                <img src="${book.scenes.s2}" alt="${escapeHtml(book.scenes.s2Alt)}" width="880" height="587" loading="lazy" decoding="async" />
+                <div class="cp-art-fade" aria-hidden="true"></div>
+                ${sfx ? `<span class="cp-sfx cp-sfx-on-art" aria-hidden="true">${escapeHtml(sfx)}</span>` : ''}
+              </div>`
+            : ''
+
+  const inlineSfx =
+    !artHtml && sfx
+      ? `<div class="cp-sfx-inline" aria-hidden="true"><span>${escapeHtml(sfx)}</span></div>`
+      : ''
+
+  return `
+    <article class="cp-card ${layoutClasses[idx] || 'cp-span-4'} ${isSplash ? 'cp-has-splash' : ''} reveal-item" style="--stagger:${idx}">
+      ${artHtml}
+      <div class="cp-inner">
+        <div class="cp-caption-box">
+          <div class="cp-meta">
+            <span class="cp-num">PANEL ${num}</span>
+            <h4 class="cp-title">${escapeHtml(panel.title)}</h4>
+          </div>
+          <p class="cp-scene">${escapeHtml(panel.scene)}</p>
+        </div>
+        ${inlineSfx}
+        <div class="cp-bubbles">
+          ${panel.dialogue.map((d) => renderSpeechBubble(d, false)).join('')}
+        </div>
+      </div>
+    </article>`
 }
 
 function renderStickerStrip(book) {
@@ -144,8 +303,8 @@ function renderStickerStrip(book) {
       <div class="chapter-sticker-copy">
         <p class="eyebrow">COLLECTIBLE STICKER SET · ${escapeHtml(book.number)}</p>
         <h4 class="font-display text-xl sm:text-2xl text-[#f4f1ea] mt-1">${escapeHtml(book.title)} Sticker Pack</h4>
-        <p class="text-sm text-[#b4b7c7] mt-2 max-w-xl">
-          Includes <strong class="text-[#f4f1ea] font-medium">${escapeHtml(book.stickerName)}</strong> (${escapeHtml(book.stickerNote)}). Planned companion editions in this four-piece collection:
+        <p class="text-sm text-[#c8cad8] mt-2 max-w-xl">
+          Includes <strong class="text-[#f4f1ea] font-medium">${escapeHtml(book.stickerName)}</strong> (${escapeHtml(book.stickerNote)}). Companion editions planned for this four-piece pack:
         </p>
         <ul class="sticker-mini-grid">
           ${book.stickerCollection
@@ -166,21 +325,6 @@ function renderStickerStrip(book) {
 }
 
 export function renderChapter(book) {
-  const comicSection = book.hasComicImage
-    ? `
-      <figure class="chapter-comic-spread reveal-item">
-        <img
-          src="/images/comics/${book.id}.webp"
-          alt="${escapeHtml(book.title)} illustrated comic preview spread"
-          width="1200"
-          height="675"
-          loading="lazy"
-          decoding="async"
-        />
-        <figcaption>Illustrated preview spread — ${escapeHtml(book.title)}</figcaption>
-      </figure>`
-    : ''
-
   return `
     <section
       id="chapter-${book.id}"
@@ -189,81 +333,86 @@ export function renderChapter(book) {
       aria-labelledby="chapter-title-${book.id}"
       data-chapter="${book.id}"
     >
-      <!-- 1. Opening weather effect -->
-      ${renderWeather(book.effect, 'open')}
+      <!-- Real painterly world backdrop dissolving seamlessly at top & bottom (ZERO lines!) -->
+      ${renderBackdrop(book)}
 
       <div class="chapter-inner">
-        <!-- Chapter divider heading bar -->
-        <div class="chapter-meta-bar">
-          <div class="flex items-center gap-3">
+        <!-- Chapter Header + Full Story Summary -->
+        <div class="chapter-lead reveal-item">
+          <div class="chapter-lead-badges">
             <span class="chapter-num-badge">CHAPTER ${escapeHtml(book.number)}</span>
             <span class="chapter-genre-pill">${escapeHtml(book.categoryLabel)} · ${escapeHtml(book.subgenre)}</span>
           </div>
-          <span class="chapter-effect-tag">
-            ${ICONS.sparkle}
-            <span>${escapeHtml(book.effectLabel)}</span>
-          </span>
-        </div>
 
-        <!-- 2 & 3. 3D opening book + Title, tagline, price, summary -->
-        <div class="chapter-hero-grid">
-          ${renderBookStage(book)}
-
-          <div class="chapter-intro-copy reveal-item">
-            <p class="eyebrow">${escapeHtml(book.chapterTitle)}</p>
-            <h3 id="chapter-title-${book.id}" class="chapter-title">
-              ${escapeHtml(book.title)}
-            </h3>
-            <p class="chapter-tagline">${escapeHtml(book.tagline)}</p>
-
-            <div class="chapter-price-row">
-              <span class="chapter-price">${escapeHtml(book.price)}</span>
-              <span class="chapter-edition-note">Graphic Novel · Readers 16+</span>
+          <div class="chapter-lead-grid">
+            <div>
+              <h3 id="chapter-title-${book.id}" class="chapter-title">
+                ${escapeHtml(book.title)}
+              </h3>
+              <p class="chapter-tagline">${escapeHtml(book.tagline)}</p>
+              <div class="chapter-price-row">
+                <span class="chapter-price">${escapeHtml(book.price)}</span>
+                <span class="chapter-edition-note">Graphic Novel · Readers 16+</span>
+              </div>
+              <div class="chapter-actions">
+                <button type="button" class="btn-primary" data-add-cart="${book.id}">
+                  ${ICONS.bag}
+                  <span>Add to Bag — ${escapeHtml(book.price)}</span>
+                </button>
+                <a href="#panels-${book.id}" class="btn-outline">
+                  <span>Full Comic Spread</span>
+                  ${ICONS.arrowDown}
+                </a>
+              </div>
             </div>
 
-            <p class="chapter-summary">${escapeHtml(book.summary)}</p>
-
-            <div class="chapter-actions">
-              <button
-                type="button"
-                class="btn-primary"
-                data-add-cart="${book.id}"
-              >
-                ${ICONS.bag}
-                <span>Add to Bag — ${escapeHtml(book.price)}</span>
-              </button>
-              <a href="#panels-${book.id}" class="btn-outline">
-                <span>Read 8 Panels</span>
-                ${ICONS.arrowDown}
-              </a>
+            <div class="chapter-summary-card">
+              <p class="eyebrow">COMPLETE STORY SUMMARY</p>
+              <p class="chapter-summary">${escapeHtml(book.summary)}</p>
+              <p class="mt-3 text-xs uppercase tracking-[0.16em] text-[#a5aac0]">
+                ${escapeHtml(book.chapterTitle)} · 8 Illustrated Comic Panels
+              </p>
             </div>
           </div>
         </div>
 
-        <!-- 4. All 8 panels from the PDF as real HTML comic panels -->
+        <!-- Sticky Scroll-Driven 3D Page-Turning Hardcover Comic Book -->
+        ${renderFlipBook(book)}
+
+        <!-- Full Dynamic Asymmetric Graphic-Novel Page Spread (All 8 Panels + Real Artwork!) -->
         <div id="panels-${book.id}" class="chapter-panels-wrap">
           <div class="chapter-panels-head">
-            <p class="eyebrow">OPENING PREVIEW</p>
-            <h4 class="font-display text-xl sm:text-2xl text-[#f4f1ea] mt-1">
-              ${escapeHtml(book.chapterTitle)}
-            </h4>
+            <div>
+              <p class="eyebrow">READ THE FULL OPENING</p>
+              <h4 class="font-display text-2xl sm:text-3xl text-[#f4f1ea] mt-1">
+                ${escapeHtml(book.chapterTitle)}
+              </h4>
+            </div>
+            <img
+              src="/images/stickers/sticker-${book.id}.webp"
+              alt=""
+              width="512"
+              height="512"
+              loading="lazy"
+              decoding="async"
+              class="panels-corner-sticker"
+              aria-hidden="true"
+            />
           </div>
-          <div class="comic-grid">
-            ${book.panels.map((p, i) => renderComicPanel(p, i)).join('')}
+
+          <div class="comic-page-sheet">
+            <div class="cp-grid">
+              ${book.panels.map((p, i) => renderDynamicComicPanel(p, i, book)).join('')}
+            </div>
           </div>
+
           <p class="chapter-preview-end">
             Preview End — The opening mystery is only the beginning. The full story continues beyond this preview.
           </p>
         </div>
 
-        <!-- 5. Optional comic spread image -->
-        ${comicSection}
-
-        <!-- 6. Book's collectible sticker showcase -->
+        <!-- Collectible Sticker Pack -->
         ${renderStickerStrip(book)}
       </div>
-
-      <!-- 7. Closing weather effect -->
-      ${renderWeather(book.effect, 'close')}
     </section>`
 }

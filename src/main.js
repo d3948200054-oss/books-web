@@ -237,20 +237,93 @@ document.addEventListener('keydown', (e) => {
   }
 })
 
-// ── Manual 3D Book Cover Toggle Buttons ──
+// ── Interactive & Scroll-Driven 3D Page-Turning Comic Books ──
+const STEP_LABELS = [
+  'Cover · 1 / 5',
+  'Summary & Ch. 1 · 2 / 5',
+  'Scene I & Panels 3–4 · 3 / 5',
+  'Panels 5–6 & Scene II · 4 / 5',
+  'Climax & Sticker · 5 / 5',
+]
+
+function setBookStep(bookId, nextStep) {
+  const step = Math.max(0, Math.min(4, nextStep))
+  const book = document.querySelector(`[data-flipbook="${bookId}"]`)
+  if (!book) return
+  book.dataset.step = String(step)
+  book.classList.toggle('is-spread-open', step > 0)
+
+  for (let i = 1; i <= 4; i++) {
+    const leaf = book.querySelector(`[data-leaf="${i}"]`)
+    if (leaf) leaf.classList.toggle('is-flipped', step >= i)
+  }
+
+  const readout = document.querySelector(`[data-page-readout="${bookId}"]`)
+  if (readout) readout.textContent = STEP_LABELS[step]
+
+  const prevBtn = document.querySelector(`[data-flip-prev="${bookId}"]`)
+  const nextBtn = document.querySelector(`[data-flip-next="${bookId}"]`)
+  if (prevBtn) prevBtn.disabled = step === 0
+  if (nextBtn) nextBtn.disabled = step === 4
+
+  document.querySelectorAll(`[data-flip-goto^="${bookId}:"]`).forEach((dot) => {
+    const active = Number(dot.dataset.flipGoto.split(':')[1]) === step
+    dot.classList.toggle('is-active', active)
+    dot.setAttribute('aria-selected', String(active))
+  })
+}
+
+// Initialize controls for every book
+BOOKS.forEach((b) => setBookStep(b.id, 0))
+
+const manualLock = new Map()
 document.addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-toggle-cover]')
-  if (!btn) return
-  const bookId = btn.dataset.toggleCover
-  const stage = document.querySelector(`[data-book-stage="${bookId}"]`)
-  if (!stage) return
-  const isOpen = stage.classList.toggle('is-open')
-  btn.setAttribute('aria-pressed', String(isOpen))
-  const label = btn.querySelector('[data-toggle-label]')
-  if (label) label.textContent = isOpen ? 'Close cover' : 'Open cover'
+  const prev = e.target.closest('[data-flip-prev]')
+  if (prev) {
+    const id = prev.dataset.flipPrev
+    const book = document.querySelector(`[data-flipbook="${id}"]`)
+    if (book) {
+      manualLock.set(id, Date.now() + 2600)
+      setBookStep(id, Number(book.dataset.step) - 1)
+    }
+    return
+  }
+  const next = e.target.closest('[data-flip-next]')
+  if (next) {
+    const id = next.dataset.flipNext
+    const book = document.querySelector(`[data-flipbook="${id}"]`)
+    if (book) {
+      manualLock.set(id, Date.now() + 2600)
+      setBookStep(id, Number(book.dataset.step) + 1)
+    }
+    return
+  }
+  const dot = e.target.closest('[data-flip-goto]')
+  if (dot) {
+    const [id, stepStr] = dot.dataset.flipGoto.split(':')
+    manualLock.set(id, Date.now() + 2600)
+    setBookStep(id, Number(stepStr))
+  }
 })
 
-// ── IntersectionObserver: Chapters (weather active/pause + 3D book auto-open) ──
+// Click right/left edge of the book itself to turn a page on tap!
+document.addEventListener('click', (e) => {
+  const fb = e.target.closest('.flipbook')
+  if (!fb) return
+  const id = fb.dataset.flipbook
+  const rect = fb.getBoundingClientRect()
+  const step = Number(fb.dataset.step)
+  manualLock.set(id, Date.now() + 2600)
+  if (step === 0) {
+    setBookStep(id, 1)
+  } else if (e.clientX < rect.left + rect.width * 0.25) {
+    setBookStep(id, step - 1)
+  } else {
+    setBookStep(id, step + 1)
+  }
+})
+
+// ── IntersectionObserver: Chapters (painterly backdrop breathe + soft reveals) ──
 const chapters = document.querySelectorAll('.chapter-section')
 if ('IntersectionObserver' in window) {
   const chapterObserver = new IntersectionObserver(
@@ -262,28 +335,16 @@ if ('IntersectionObserver' in window) {
           if (!sec.classList.contains('is-revealed')) {
             sec.classList.add('is-revealed')
             sec.querySelectorAll('.reveal-item').forEach((el) => el.classList.add('is-visible'))
-            const bookId = sec.dataset.chapter
-            const stage = sec.querySelector(`[data-book-stage="${bookId}"]`)
-            const toggleBtn = sec.querySelector(`[data-toggle-cover="${bookId}"]`)
-            if (stage && !prefersReducedMotion) {
-              stage.classList.add('is-open')
-              if (toggleBtn) {
-                toggleBtn.setAttribute('aria-pressed', 'true')
-                const lbl = toggleBtn.querySelector('[data-toggle-label]')
-                if (lbl) lbl.textContent = 'Close cover'
-              }
-            }
           }
         } else {
           sec.classList.remove('is-active')
         }
       })
     },
-    { threshold: 0.14, rootMargin: '0px 0px -8% 0px' }
+    { threshold: 0.08, rootMargin: '0px 0px -6% 0px' }
   )
   chapters.forEach((ch) => chapterObserver.observe(ch))
 
-  // Staggered panel & copy reveals
   const revealItems = document.querySelectorAll('.reveal-item')
   const revealObserver = new IntersectionObserver(
     (entries, obs) => {
@@ -294,7 +355,7 @@ if ('IntersectionObserver' in window) {
         }
       })
     },
-    { threshold: 0.08, rootMargin: '0px 0px -4% 0px' }
+    { threshold: 0.06, rootMargin: '0px 0px -4% 0px' }
   )
   revealItems.forEach((el) => revealObserver.observe(el))
 } else {
@@ -302,34 +363,51 @@ if ('IntersectionObserver' in window) {
   document.querySelectorAll('.reveal-item').forEach((el) => el.classList.add('is-visible'))
 }
 
-// Under reduced motion, show books open-readable by default without transitions
-if (prefersReducedMotion) {
-  chapters.forEach((ch) => {
-    ch.classList.add('is-revealed')
-    const book = ch.querySelector('.book-3d')
-    if (book) book.classList.add('is-open')
-  })
-}
-
-// ── Lightweight Reading Progress Bar (transform: scaleX only) ──
+// ── Scroll-Driven Progress Bar & Natural Page-Flip Mapping (zero scroll hijacking!) ──
 const progressBar = document.getElementById('scroll-progress')
+const runways = document.querySelectorAll('.book-scroll-runway')
 let ticking = false
-function updateProgress() {
+
+function onScrollUpdate() {
   const maxScroll = document.documentElement.scrollHeight - window.innerHeight
   const pct = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0
   progressBar.style.transform = `scaleX(${pct})`
+
+  // On desktop/tablet sticky runways, scrolling naturally turns pages 0 -> 4!
+  if (!prefersReducedMotion && window.innerWidth >= 768) {
+    const now = Date.now()
+    runways.forEach((runway) => {
+      const id = runway.dataset.runway
+      if ((manualLock.get(id) || 0) > now) return
+      const rect = runway.getBoundingClientRect()
+      const scrollable = rect.height - window.innerHeight * 0.78
+      if (scrollable <= 0) return
+      const raw = (window.innerHeight * 0.14 - rect.top) / scrollable
+      if (raw < -0.15 || raw > 1.25) return
+      const clamped = Math.max(0, Math.min(1, raw))
+      const step = Math.min(4, Math.floor(clamped * 5))
+      const current = Number(document.querySelector(`[data-flipbook="${id}"]`)?.dataset.step || 0)
+      if (step !== current) setBookStep(id, step)
+    })
+  }
   ticking = false
 }
+
 window.addEventListener(
   'scroll',
   () => {
     if (!ticking) {
       ticking = true
-      requestAnimationFrame(updateProgress)
+      requestAnimationFrame(onScrollUpdate)
     }
   },
   { passive: true }
 )
+
+if (prefersReducedMotion) {
+  chapters.forEach((ch) => ch.classList.add('is-revealed'))
+  BOOKS.forEach((b) => setBookStep(b.id, 1))
+}
 
 // ── Newsletter Email Validation ──
 const nlForm = document.getElementById('newsletter-form')
