@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+.book { width: 220px; perspective: 900px; }
+.book img {
+  width: 100%; height: auto;
+  border-radius: 2px 8px 8px 2px;
+  box-shadow: 8px 8px 0 #e2e8f0, 16px 18px 30px #000;
+  transform: rotateY(-22deg);
+  transition: transform .5s;
+}
+.book:hover img, .book:focus img { transform: rotateY(0deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .book img { transition: none; }
+}
+#panels li { white-space: pre-line; }

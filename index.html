@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Portal Pages: sci-fi and adventure graphic novels.">
+  <title>Portal Pages | Graphic Novels</title>
+</head>
+<body class="bg-slate-950 text-slate-100">
+  <header class="sticky top-0 z-10 bg-slate-950/90">
+    <nav class="mx-auto flex max-w-5xl justify-between p-4" aria-label="Main">
+      <a href="#" class="font-bold">Portal Pages</a>
+      <a href="#books" class="underline">Books</a>
+    </nav>
+  </header>
+  <main>
+    <section class="mx-auto grid max-w-5xl place-items-center gap-10 px-4 py-16 md:grid-cols-2">
+      <div>
+        <h1 class="text-4xl font-bold md:text-6xl">Every Page Opens a Portal.</h1>
+        <p class="mt-4 text-slate-300">Graphic novels of distant worlds and lost places.</p>
+        <a href="#books" class="mt-6 inline-block rounded-full bg-amber-300 px-6 py-3 font-semibold text-slate-950">Shop books</a>
+      </div>
+      <div class="book" tabindex="0">
+        <img src="/images/covers/orbit-of-glass.webp" alt="Orbit of Glass cover" width="400" height="600">
+      </div>
+    </section>
+    <section id="books" class="mx-auto max-w-5xl px-4 py-16">
+      <h2 class="text-3xl font-bold">Our books</h2>
+      <ul id="book-list" class="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3"></ul>
+    </section>
+  </main>
+  <footer class="p-6 text-center text-slate-400">Portal Pages, a student project</footer>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
